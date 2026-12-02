@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2338487f'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%23f8f9fa'/%3E%3C/svg%3E">
 <title>条例助手 · 你只知道一两条，我们帮你把相关的找全</title>
+<meta property="og:title" content="条例助手 · 你只知道一两条，我们帮你把相关的找全">
+<meta property="og:description" content="说出你的情况，把淘宝/京东规则里相关的条款找全，分成「你可能已经知道的 / 你可能不知道的 / 对你有利的」，并指出条款没说清的地方。">
+<meta property="og:type" content="website">
 <meta name="description" content="说出你的情况，把淘宝、京东规则里和你有关的条款全部找出来，分成「你可能已经知道的 / 你可能不知道的 / 对你有利的」，并指出条款没说清的地方。只引用平台原文，不给结论。" />
 <style>
   /* ---------------------------------------------------------------
@@ -155,6 +159,7 @@
   .dot.unk{ background:var(--accent) }
   .dot.fav{ background:var(--fav) }
   .dot.gap{ background:var(--warn) }
+  .dot.adv{ background:var(--ink-2) }
   .group-h h3{ font-size:14px; font-weight:640; letter-spacing:-.005em }
   .group-h .cnt{ font-size:12px; color:var(--ink-3); margin-left:auto; font-variant-numeric:tabular-nums }
   .group-sub{ font-size:12.5px; color:var(--ink-3); margin:0 0 6px 16px }
@@ -311,6 +316,8 @@
       再 <code>python server_v2.py</code>，任意问题都会现场检索 136 条条款（同一份 <code>answer()</code> 逻辑）。
       <br>
       <b>想直接跳到某个案例</b>：在本页地址后面加 <code>?q=你的问题</code>，会自动填好并出结果。
+      <br>
+      <b>同一个问题，两家规则不一样</b>：<a href="?q=淘宝买的包，吊牌剪了想退">对照淘宝</a> · <a href="?q=京东买的包，吊牌剪了想退">对照京东</a>（先点淘宝、再点京东，看两组条款怎么变）
     </div>
 
   </main>
@@ -385,7 +392,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => (s ?? "").toString().replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 
-  const EXAMPLES = ["淘宝买的牛仔裤，吊牌剪了，试穿发现太长想退", "淘宝买的耳机，拆封了发现不喜欢", "淘宝退货后，商家说外观有划痕要扣钱", "淘宝卖家详情页写了不支持七天无理由，我能退吗", "淘宝买的鲜花，配送过程中萎了", "淘宝买的书，翻过几页想退", "淘宝买的内衣，拆了包装想退", "淘宝买的定制手机壳，不满意想退"];
+  const EXAMPLES = ["淘宝买的牛仔裤，吊牌剪了，试穿发现太长想退", "淘宝买的耳机，拆封了发现不喜欢", "淘宝退货后，商家说外观有划痕要扣钱", "淘宝卖家详情页写了不支持七天无理由，我能退吗", "京东买的包，防伪码刮开了能退吗", "京东买的包，吊牌剪了想退", "京东买的家电，半年坏了想退", "我在拼多多买的能退吗"];
 
   fetch("/api/libs").then(r => r.json()).then(d => {
     const total = d.reduce((a, x) => a + (x.n || 0), 0);
@@ -471,7 +478,7 @@
       }
 
       if(!d.routed){
-        const icon = {out_of_scope:"范围外", platform_not_covered:"未收录", need_more_info:"信息不足", limited:"今日额度已满"}[d.reason] || "未处理";
+        const icon = {out_of_scope:"范围外", platform_not_covered:"未收录", need_more_info:"信息不足", limited:"今日额度已满", demo_miss:"演示未命中"}[d.reason] || "未处理";
         $("out").innerHTML = `<div class="empty">
           <b>${esc(icon)}</b>
           <p>${esc(d.msg)}</p>
@@ -509,7 +516,7 @@
         </div>` : ""}
 
         ${res.advice && res.advice.length ? `<div class="group">
-          <div class="group-h"><span class="dot know"></span><h3>建议</h3></div>
+          <div class="group-h"><span class="dot adv"></span><h3>建议</h3></div>
           <ol class="adv">${res.advice.map(a => `<li>${esc(a)}</li>`).join("")}</ol>
         </div>` : ""}
 
@@ -519,7 +526,7 @@
         </div>`;
 
       const bar = $("out").querySelector(".bar");
-      if(bar) bar.scrollIntoView({behavior:"smooth", block:"start"});
+      if(bar) bar.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
     } catch(e){
       loading.stop(); setBusy(false);
       $("out").innerHTML = `<div class="err"><b>请求失败</b><br>${esc(e.message)}
