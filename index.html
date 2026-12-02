@@ -567,7 +567,7 @@
         </div>`;
 
       const again = document.getElementById("again");
-      if (again) again.onclick = () => { window.scrollTo({top:0, behavior: motion()); $("q").focus(); };
+      if (again) again.onclick = () => { window.scrollTo({top:0, behavior: motion()}); $("q").focus(); };
 
       const bar = $("out").querySelector(".bar");
       if(bar) bar.scrollIntoView({behavior: motion(), block:"start"});
