@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>条例助手 · 把平台规则里和你有关的那几条找出来</title>
-<meta name="description" content="说一句你的情况，把淘宝、京东规则里和你有关的条款找出来，分成「商家可能在用的 / 你没看到但相关的 / 明确限制商家的」，并指出条款没说清的地方。只引用平台原文，不给结论。" />
+<title>条例助手 · 商家说「不支持退」，到底是不是真话</title>
+<meta name="description" content="商家一句「不支持退」就把你堵回来了？把淘宝、京东规则里和你有关的所有条款找出来：他可能拿来挡你的、你没看过的、明确限制他的。每条都是原文，能点回规则页核对。" />
 <meta property="og:title" content="条例助手 · 把平台规则里和你有关的那几条找出来">
 <meta property="og:description" content="一份能打印、能截图、能带去跟客服对线的规则检索材料。">
 <meta property="og:type" content="website">
@@ -87,6 +87,14 @@
   .hero-legend i{ width:9px; height:9px; display:block }
 
   /* ---------- 输入：只有一条底线 ---------- */
+  .why-make{ font-size:13px; line-height:22px; color:var(--ink-3); max-width:34em;
+    margin:0 0 18px; padding-left:10px; border-left:2px solid var(--hair) }
+  .preview{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 6px }
+  .preview .pv{ display:flex; align-items:baseline; gap:7px; padding:6px 12px 6px 10px;
+    border:1px solid var(--hair); font-family:var(--mono); font-size:11px; line-height:16px; color:var(--ink-2) }
+  .preview .pv b{ font-size:12px; color:var(--ink) }
+  .preview .pv i{ font-style:normal; color:var(--ink-3) }
+  .preview-cap{ font-family:var(--mono); font-size:11px; line-height:16px; color:var(--ink-3); margin:0 0 18px }
   .composer{ border-top:2px solid var(--heav); padding-top:16px }
   .field>label{ display:block; font-family:var(--mono); font-size:11px; line-height:16px;
     letter-spacing:.08em; text-transform:uppercase; color:var(--ink-3); margin-bottom:8px }
@@ -341,8 +349,11 @@
   <main>
     <header>
       <p class="docket">检索材料 · 消费者视角 · <span id="docket-date">2026-12</span></p>
-      <h1>你只知道一两条，<br>我们把<em>相关的</em>都找出来</h1>
-      <p class="lede">说一句你遇到的情况。淘宝、京东规则里和你有关的条款会按五组排开，并标出条款没说清的地方。</p>
+      <h1>商家一句「不支持退」，<br>就把你<em>堵回来了</em>？</h1>
+      <p class="lede">把淘宝、京东规则里<strong>和你有关的所有条款</strong>找出来——
+        他可能拿来挡你的、你没看过的、明确限制他的，一条不落，每条都是原文，能点回规则页核对。</p>
+      <p class="why-make">起因：翻过 33 条真实网购投诉，出现最多的一句是「他们说不支持」。
+        可规则里往往不止这一条——只是没人替你把其余的翻出来。</p>
 
       <p class="hero-legend">
         <span><i style="background:#6F6B61"></i>商家可能在用的</span>
@@ -351,6 +362,14 @@
         <span><i style="background:#8F5223"></i>条款没说清的</span>
         <span><i style="background:#8E3B2A"></i>接下来可以做的</span>
       </p>
+
+      <div class="preview" aria-hidden="true">
+        <div class="pv"><b>A</b><span>商家可能在用的</span><i>2 条</i></div>
+        <div class="pv"><b>B</b><span>你没看到但相关的</span><i>7 条</i></div>
+        <div class="pv"><b>C</b><span>明确限制商家的</span><i>3 条</i></div>
+        <div class="pv"><b>D</b><span>条款没说清的</span><i>1 处</i></div>
+      </div>
+      <p class="preview-cap">↑ 一次检索大致长这样（示意，实际条数随问题变化）· 点下面任一例子立刻试</p>
 
       <div class="composer">
         <div class="field">
