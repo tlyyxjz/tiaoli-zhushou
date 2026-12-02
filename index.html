@@ -6,9 +6,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2338487f'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%23f8f9fa'/%3E%3C/svg%3E">
 <title>条例助手 · 你只知道一两条，我们帮你把相关的找全</title>
 <meta property="og:title" content="条例助手 · 你只知道一两条，我们帮你把相关的找全">
-<meta property="og:description" content="说出你的情况，把淘宝/京东规则里相关的条款找全，分成「商家可能在用的 / 你没看到但相关的 / 明确保护你的」，并指出条款没说清的地方。">
+<meta property="og:description" content="说出你的情况，把淘宝/京东规则里相关的条款找全，分成「商家可能在用的 / 你没看到但相关的 / 明确限制商家的」，并指出条款没说清的地方。">
 <meta property="og:type" content="website">
-<meta name="description" content="说出你的情况，把淘宝、京东规则里和你有关的条款全部找出来，分成「商家可能在用的 / 你没看到但相关的 / 明确保护你的」，并指出条款没说清的地方。只引用平台原文，不给结论。" />
+<meta name="description" content="说出你的情况，把淘宝、京东规则里和你有关的条款找出来，分成「商家可能在用的 / 你没看到但相关的 / 明确限制商家的」，并指出条款没说清的地方。只引用平台原文，不给结论。" />
 <style>
   /* ---------------------------------------------------------------
      条例助手 · 界面 v3
@@ -151,6 +151,9 @@
     background:var(--accent-wash); color:oklch(0.40 0.09 258);
     font-size:12.5px; line-height:1.6;
   }
+  .bar .total{ font-size:12.5px; font-weight:500; color:var(--ink-3); margin-left:6px }
+  .res-tools{ display:flex; justify-content:flex-end; margin-top:10px }
+  .res-tools .btn{ padding:6px 14px; font-size:13px }
   .situation{
     background:var(--sunken); border-radius:var(--r); padding:14px 16px; margin-top:16px;
     font-size:14px; line-height:1.66;
@@ -242,7 +245,10 @@
       background:oklch(0.982 0.002 255 / .97);
       border-top:1px solid var(--rule); padding:10px 16px 14px; padding-bottom:calc(10px + env(safe-area-inset-bottom));
     }
-    .composer .field>label, .composer .chips{ display:none }
+    .composer .field>label{ display:none }
+    .composer .chips{ display:flex; overflow-x:auto; flex-wrap:nowrap;
+      gap:7px; margin-top:8px; padding-bottom:2px; -webkit-overflow-scrolling:touch }
+    .composer .chips .chip{ flex:0 0 auto }
     .composer textarea{ min-height:44px; height:44px; padding:11px 13px; resize:none }
     .composer .actions{ margin-top:8px }
     .composer .note{ display:none }
@@ -285,9 +291,9 @@
   <main>
   <header>
     <h1>你只知道一两条，<br>我们帮你<em>把相关的找全</em></h1>
-    <p class="lede">说出你的情况。把淘宝、京东规则里和你有关的条款找出来，分成商家可能在用的、你没看到但相关的、以及明确保护你的。</p>
+    <p class="lede">说出你的情况。把淘宝、京东规则里和你有关的条款找出来，分成商家可能在用的、你没看到但相关的、以及明确限制商家的。</p>
 
-    <p class="hero-legend"><span><i style="background:oklch(0.53 0.010 258)"></i>商家可能在用的</span><span><i style="background:oklch(0.44 0.11 258)"></i>你没看到但相关的</span><span><i style="background:oklch(0.46 0.105 158)"></i>明确保护你的</span><span><i style="background:oklch(0.50 0.15 30)"></i>条款没说清的</span></p>
+    <p class="hero-legend"><span><i style="background:oklch(0.53 0.010 258)"></i>商家可能在用的</span><span><i style="background:oklch(0.44 0.11 258)"></i>你没看到但相关的</span><span><i style="background:oklch(0.46 0.105 158)"></i>明确限制商家的</span><span><i style="background:oklch(0.50 0.15 30)"></i>条款没说清的</span></p>
 
     <div class="composer">
       <div class="field">
@@ -419,6 +425,7 @@
 (function(){
   "use strict";
   const $ = id => document.getElementById(id);
+  const motion = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   const esc = s => (s ?? "").toString().replace(/[<>&"]/g, c => ({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
 
   const EXAMPLES = ["淘宝买的牛仔裤，吊牌剪了，试穿发现太长想退", "淘宝买的包，吊牌剪了想退", "淘宝买的耳机，拆封了发现不喜欢", "淘宝退货后，商家说外观有划痕要扣钱", "京东买的包，防伪码刮开了能退吗", "京东买的包，吊牌剪了想退", "京东买的家电，半年坏了想退", "我在拼多多买的能退吗"];
@@ -523,8 +530,11 @@
 
       $("out").innerHTML = `
         <div class="bar">
-          <h2>相关条款</h2>
+          <h2>相关条款 <span class="total">共 ${(res.known||[]).length + (res.unknown||[]).length + (res.favorable||[]).length} 条</span></h2>
           <div class="lib">${esc(d.lib)} · <a href="${esc(d.lib_url)}" target="_blank" rel="noopener">查看原文</a></div>
+        </div>
+        <div class="res-tools">
+          <button class="btn" id="again">换个问题</button>
         </div>
 
         ${d.matched ? `<div class="matched">这不是原问题的实时结果：下面展示的是预生成案例《${esc(d.matched)}》</div>` : ''}
@@ -537,7 +547,7 @@
 
         ${group("know","商家可能在用的","商家常拿来回应你的那几条，先看它怎么说",res.known,"")}
         ${group("unk","你没看到但相关的","藏在实施细则、附则、分类表里，一般不会主动告诉你",res.unknown,"unk")}
-        ${group("fav","明确保护你的","原文里限制商家、或给你留余地的条款",res.favorable,"fav")}
+        ${group("fav","明确限制商家的","原文里限制商家、或给你留余地的条款",res.favorable,"fav")}
 
         ${res.unclear ? `<div class="group">
           <div class="group-h"><span class="dot gap"></span><h3>条款没说清的</h3></div>
@@ -556,8 +566,11 @@
           <div style="margin-top:6px">${esc(res.disclaimer || "以上为平台规则原文摘录与理解，不构成法律意见。最终以平台判定为准。")}</div>
         </div>`;
 
+      const again = document.getElementById("again");
+      if (again) again.onclick = () => { window.scrollTo({top:0, behavior: motion()); $("q").focus(); };
+
       const bar = $("out").querySelector(".bar");
-      if(bar) bar.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+      if(bar) bar.scrollIntoView({behavior: motion(), block:"start"});
     } catch(e){
       loading.stop(); setBusy(false);
       $("out").innerHTML = `<div class="err"><b>请求失败</b><br>${esc(e.message)}
