@@ -139,6 +139,11 @@
   .bar .lib{ font-size:12.5px; color:var(--ink-3) }
   .bar .lib a{ color:var(--accent); text-decoration:none; border-bottom:1px solid var(--accent-wash) }
 
+  .matched{
+    margin-top:14px; padding:10px 14px; border-radius:var(--r);
+    background:var(--accent-wash); color:oklch(0.40 0.09 258);
+    font-size:12.5px; line-height:1.6;
+  }
   .situation{
     background:var(--sunken); border-radius:var(--r); padding:14px 16px; margin-top:16px;
     font-size:14px; line-height:1.66;
@@ -373,7 +378,12 @@
       let q = "";
       try { q = (JSON.parse((opts && opts.body) || "{}").text) || ""; } catch(e){}
       const hit = matchCase(q);
-      if (hit) return resp(hit.a);
+      if (hit) {
+        const a = Object.assign({}, hit.a);
+        // 不是原案例就如实标注：这是"最接近的预生成案例"，不是实时检索
+        if (norm(q) !== norm(hit.q)) a.matched = hit.q;
+        return resp(a);
+      }
       return resp({
         ok: true, routed: false, reason: "demo_miss", sit: {},
         msg: "离线演示版只预生成了 " + DEMO_CASES.length + " 个案例的真实结果，这句话没有命中。"
@@ -507,6 +517,8 @@
           <h2>相关条款</h2>
           <div class="lib">${esc(d.lib)} · <a href="${esc(d.lib_url)}" target="_blank" rel="noopener">查看原文</a></div>
         </div>
+
+        ${d.matched ? `<div class="matched">这不是原问题的实时结果：下面展示的是预生成案例《${esc(d.matched)}》</div>` : ''}
 
         <div class="situation">
           <div class="lbl">我理解你的情况</div>
