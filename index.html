@@ -177,6 +177,14 @@
   .dot.adv{ background:var(--ink-2) }
   .group-h h3{ font-size:14px; font-weight:640; letter-spacing:-.005em }
   .group-h .cnt{ font-size:12px; color:var(--ink-3); margin-left:auto; font-variant-numeric:tabular-nums }
+  .group.fav-group{
+    background:var(--fav-wash, oklch(0.965 0.022 158));
+    border-radius:var(--r);
+    padding:2px 14px 10px;
+    margin-top:34px;
+    box-shadow:inset 3px 0 0 var(--fav);
+  }
+  .group.fav-group .group-h{ background:transparent }
   .group-sub{ font-size:12.5px; color:var(--ink-3); margin:0 0 6px 16px }
 
   .items{ border-top:1px solid var(--rule-2); margin-top:10px }
@@ -452,9 +460,9 @@
     </div>`;
   }
 
-  function group(kind, title, sub, items, cls){
+  function group(kind, title, sub, items, cls, wrap){
     if(!items || !items.length) return "";
-    return `<div class="group">
+    return `<div class="group ${wrap || ""}">
       <div class="group-h">
         <span class="dot ${kind}"></span>
         <h3>${title}</h3>
@@ -547,7 +555,7 @@
 
         ${group("know","商家可能在用的","商家常拿来回应你的那几条，先看它怎么说",res.known,"")}
         ${group("unk","你没看到但相关的","藏在实施细则、附则、分类表里，一般不会主动告诉你",res.unknown,"unk")}
-        ${group("fav","明确限制商家的","原文里限制商家、或给你留余地的条款",res.favorable,"fav")}
+        ${group("fav","明确限制商家的","原文里限制商家、或给你留余地的条款",res.favorable,"fav","fav-group")}
 
         ${res.unclear ? `<div class="group">
           <div class="group-h"><span class="dot gap"></span><h3>条款没说清的</h3></div>
