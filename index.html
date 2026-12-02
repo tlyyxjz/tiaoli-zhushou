@@ -145,6 +145,7 @@
   .bar h2{ font-size:11px; font-weight:600 }
   .bar .total{ color:var(--ink-3); margin-left:8px; text-transform:none; letter-spacing:0 }
   .bar .lib{ color:var(--ink-3); text-transform:none; letter-spacing:0 }
+  .summary{ margin:14px 0 0; font-size:15px; line-height:24px; color:var(--ink-2) }
   .res-tools{ display:flex; justify-content:flex-end; margin-top:10px }
 
   .situation{ margin-top:20px; padding-bottom:18px; border-bottom:1px solid var(--hair) }
@@ -172,6 +173,10 @@
   .it .art{ font-family:var(--mono); font-size:11px; line-height:16px; letter-spacing:.02em;
     color:var(--ink-3); padding-top:4px; word-break:break-word }
   .it .art .badge{ display:block; margin-top:3px; color:var(--ink-3) }
+  .it .art .copy{ display:block; margin-top:6px; background:none; border:none; padding:0;
+    font-family:var(--mono); font-size:10.5px; color:var(--ink-3); cursor:pointer;
+    border-bottom:1px solid var(--hair) }
+  .it .art .copy:hover{ color:var(--ink); border-bottom-color:var(--ink-3) }
   .it .q{ font-family:var(--serif); font-size:17px; line-height:30px; color:var(--ink);
     padding-left:12px; border-left:2px solid var(--mid); text-wrap:pretty }
   .it .tbl{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
@@ -213,6 +218,7 @@
   .empty b{ display:block; font-family:var(--mono); font-size:11px; letter-spacing:.08em;
     text-transform:uppercase; margin-bottom:8px }
   .empty p{ font-size:15px; line-height:24px; color:var(--ink-2) }
+  .empty .quick{ display:flex; gap:10px; justify-content:center; margin-top:14px }
   .empty .libs{ font-family:var(--mono); font-size:11px; color:var(--ink-3); margin-top:10px }
   .err{ border-left:2px solid var(--red); padding:12px 0 12px 14px; font-size:15px }
   .err b{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--red) }
@@ -475,6 +481,8 @@
   const FAV_RE = /无效|不得|卖家承担|由卖家承担|应当由卖家|鼓励卖家|优于淘宝网要求|不视为|不影响商品完好/;
   const KNOWN_RE = /不支持七天无理由|视为商品不完好|不予|扣除|影响二次销售|完好标准|签收之日起|须保持|需保持/;
 
+  function esc8(x){ return String(x).replace(/[<>&]/g, ''); }
+
   function groupOf(c){
     if (c.note) return "unknown";
     if (FAV_RE.test(c.text) && !KNOWN_RE.test(c.text)) return "favorable";
@@ -514,12 +522,11 @@
       const g = groupOf(c);
       const hits = [...tk].filter(t => t.length === 2 && !STOP.has(t) && c.text.indexOf(t) >= 0).slice(0, 4);
       const aliasUsed = aliasHits.filter(a => (c.title + c.text).indexOf(a) >= 0);
-      const mark = hits.length ? "命中字：" + hits.join("、")
-                 : (aliasUsed.length ? "命中类目：" + aliasUsed.join("、")
-                    : (BASE_RE.test(c.text) ? "基础条款" : "关联较弱"));
       const why = c.note
-        ? "这条来自类目售后细则，很多买家不知道它存在。" + mark + "。"
-        : mark + "。按关键词定位，相关程度请自己判断。";
+        ? "这条来自类目售后细则（" + (c.title ? esc8(c.title) : "分类表") + "），很多买家不知道它存在。"
+        : (hits.length ? "这条和你的描述用了相近的说法（" + hits.slice(0, 2).join("、") + "）。"
+                       : (aliasUsed.length ? "这条属于「" + aliasUsed[0] + "」相关规则。"
+                          : "这条是这一类问题的基础条款。"));
       groups[g].push({
         id: c.id, article: c.article || c.title || "相关条款",
         quote: c.text, why, table: c.table || null,
@@ -649,7 +656,9 @@
       ? `<div class="tbl">${Object.entries(m.table).map(([k,v]) => `<span>${esc(k)} ${esc(v)}</span>`).join("")}</div>`
       : "";
     return `<div class="it">
-      <div class="art">${esc(m.article || m.id)}<span class="badge">${esc(m.badge || "原文")}</span></div>
+      <div class="art">${esc(m.article || m.id)}<span class="badge">${esc(m.badge || "原文")}</span>
+        <button class="copy" data-copy="${esc((m.article || m.id) + "：" + (m.quote || ""))}">复制</button>
+      </div>
       <div>
         <div class="q">${esc(m.quote)}</div>
         ${tbl}
@@ -710,8 +719,14 @@
       }
       if(!d.routed){
         const icon = {out_of_scope:"范围外", platform_not_covered:"未收录", need_more_info:"信息不足", limited:"今日额度已满", demo_miss:"演示未命中"}[d.reason] || "未处理";
+        const needPlat = d.reason === "need_more_info" && !/[淘宝京东天猫拼多多抖音]/.test($("q").value);
         $("out").innerHTML = `<div class="empty"><b>${esc(icon)}</b><p>${esc(d.msg)}</p>
+          ${needPlat ? `<div class="quick"><button class="btn" data-plat="在淘宝买的">淘宝</button>
+            <button class="btn" data-plat="在京东买的">京东</button></div>` : ""}
           <div class="libs">换一个更具体的说法，或点上面的示例。</div></div>`;
+        document.querySelectorAll("[data-plat]").forEach(b => {
+          b.onclick = () => { $("q").value = $("q").value + "，" + b.dataset.plat; $("go").click(); };
+        });
         return;
       }
 
@@ -726,6 +741,15 @@
           <div class="lib">${esc(d.lib)} · <a href="${esc(d.lib_url)}" target="_blank" rel="noopener">核对原文</a></div>
         </div>
         <div class="res-tools"><button class="btn" id="again">换个问题</button></div>
+        <p class="summary">${(() => {
+          const fav = (res.favorable||[]).length, kn = (res.known||[]).length, un = (res.unknown||[]).length;
+          const bits = [];
+          if (fav) bits.push(fav + " 条明确限制商家");
+          if (kn)  bits.push(kn + " 条商家常拿来挡你");
+          if (un)  bits.push(un + " 条你可能没看过");
+          return "共 " + total + " 条：" + (bits.join("、") || "都与你的情况有关")
+                 + (fav ? "。想跟商家对线，先看 C 组那几条。" : "。");
+        })()}</p>
 
         ${d.retrieval ? `<div class="matched">演示版现场检索：按你这句在 ${window.__LIB_TOTAL || ""} 条规则原文里定位（不调模型）。分组是按关键词规则分的，正式版由模型逐条判断。</div>` : ""}
         ${d.lowConfidence ? `<div class="matched">相关性一般：下面几条只是字面最接近，未必真和你的情况有关——写清「在哪买的 + 买了什么 + 什么状态」会更准。</div>` : ""}
@@ -771,6 +795,13 @@
       });
 
       document.querySelectorAll("#rail-toc a").forEach(a => { a.tabIndex = 0; a.style.pointerEvents = "auto"; });
+      document.querySelectorAll("[data-copy]").forEach(b => {
+        b.onclick = async () => {
+          try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "已复制"; }
+          catch (e) { b.textContent = "复制失败"; }
+          setTimeout(() => { b.textContent = "复制"; }, 1600);
+        };
+      });
       const again = document.getElementById("again");
       if(again) again.onclick = () => { window.scrollTo({top:0, behavior: motion()}); $("q").focus(); };
       const bar = $("out").querySelector(".bar");
