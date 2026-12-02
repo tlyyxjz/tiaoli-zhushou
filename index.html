@@ -520,7 +520,13 @@
     const groups = { known: [], unknown: [], favorable: [] };
     picked.forEach(c => {
       const g = groupOf(c);
-      const hits = [...tk].filter(t => t.length === 2 && !STOP.has(t) && c.text.indexOf(t) >= 0).slice(0, 4);
+      const hits = [...tk].filter(t => t.length === 2 && !STOP.has(t) && c.text.indexOf(t) >= 0);
+      // 取命中处的上下文片段（比列碎词更像人话）
+      let ctx = "";
+      if (hits.length) {
+        const k = c.text.indexOf(hits[0]);
+        if (k >= 0) ctx = c.text.slice(Math.max(0, k - 2), Math.min(c.text.length, k + 6));
+      }
       const aliasUsed = aliasHits.filter(a => (c.title + c.text).indexOf(a) >= 0);
       const why = c.note
         ? "这条来自类目售后细则（" + (c.title ? esc8(c.title) : "分类表") + "），很多买家不知道它存在。"
