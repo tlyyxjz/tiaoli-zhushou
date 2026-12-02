@@ -275,7 +275,7 @@
 </head>
 <body>
 <div class="sheet app">
-<div class="demo-banner"><b>离线演示版</b>　下面 21 个案例的结果由 DeepSeek 真实生成后冻结，页面不调用任何接口；换成自己的问题不会现算，会提示你点示例。</div>
+<div class="demo-banner"><b>离线演示版</b>　上面 21 个精选案例是 DeepSeek 真实生成的结果；<b>换成你自己的问题也能用</b>——浏览器会在 136 条规则原文里现场检索（不调模型、不联网、不需要 Key）。</div>
 
   <aside class="rail">
     <div class="mast" aria-label="条例助手"><span>条</span><span>例</span><span>助</span><span>手</span></div>
@@ -354,8 +354,10 @@
     <section id="out" aria-live="polite"></section>
 
     <div class="demo-note">
-      <b>关于这一页</b>：这里的 21 个结果，是用正式版本（DeepSeek Chat + 淘宝/京东 136 条逐字条例库）真实跑出来之后冻结进来的，
-      页面本身不调用任何接口、不带密钥、没有后端。输入框里换成别的问题不会现算，会提示你点示例。
+      <b>关于这一页</b>：上面 21 个精选结果，是用正式版本（DeepSeek Chat + 淘宝/京东 136 条逐字条例库）真实跑出来之后冻结进来的。
+      页面本身不调用任何接口、不带密钥、没有后端。<b>换成你自己的问题也照样能出结果</b>：
+      浏览器会在这 136 条原文里按关键词现场检索，并按「商家可能在用的 / 你没看到但相关的 / 明确限制商家的」归类——
+      检索不做语义推理，所以每条都标了命中字或「基础条款」，请自己判断相关程度。
       <br>
       <b>要看实时版</b>：把作品包解压，<code>cp config.example.json config.json</code> 填自己的 Key，
       再 <code>python server_v2.py</code>，任意问题都会现场检索 136 条条款（同一份 <code>answer()</code> 逻辑）。
@@ -437,10 +439,17 @@
     "数字化商品 vs 服务类的归类": ["网课","课程","会员","虚拟","软件","充值"],
   };
 
+  // 停用词：这些二元组命中说明不了任何问题
+  const STOP = new Set(["淘宝","京东","买的","买了","能退","想退","退货","了吗","怎么","可以","我的",
+                        "这个","那个","请问","东西","一下","不了","不是","现在","已经","还是","一个"]);
+
   function tokens(s){
     const t = norm(s);
     const out = new Set();
-    for (let i = 0; i < t.length - 1; i++) out.add(t.slice(i, i + 2));
+    for (let i = 0; i < t.length - 1; i++) {
+      const g = t.slice(i, i + 2);
+      if (!STOP.has(g)) out.add(g);
+    }
     return out;
   }
   function overlap(aTokens, text){
@@ -451,6 +460,9 @@
   }
 
   // 分组启发式：描述的是"条款本身在做什么"，不是对用户下结论
+  // 基础条款：任何一次退货都要先过的关（淘宝库没有类目细分，靠它兜底）
+  const BASE_RE = /七天无理由|完好标准|商品完好|不支持|不予受理|分类|签收|时效|退回/;
+
   const FAV_RE = /无效|不得|卖家承担|由卖家承担|应当由卖家|鼓励卖家|优于淘宝网要求|不视为|不影响商品完好/;
   const KNOWN_RE = /不支持七天无理由|视为商品不完好|不予|扣除|影响二次销售|完好标准|签收之日起|须保持|需保持/;
 
@@ -478,6 +490,7 @@
       if (c.title && aliasHits.some(a => (c.title + c.text).indexOf(a) >= 0)) score += 2;
       if (c.article && q.indexOf(c.article) >= 0) score += 2;
       if (c.note) score += 1;
+      if (BASE_RE.test(c.text)) score += 1;   // 基础条款兜底
       return { c, score };
     }).sort((a, b) => b.score - a.score);
 
@@ -490,11 +503,14 @@
     const groups = { known: [], unknown: [], favorable: [] };
     picked.forEach(c => {
       const g = groupOf(c);
-      const hits = [...tk].filter(t => t.length === 2 && c.text.indexOf(t) >= 0).slice(0, 4);
+      const hits = [...tk].filter(t => t.length === 2 && !STOP.has(t) && c.text.indexOf(t) >= 0).slice(0, 4);
+      const aliasUsed = aliasHits.filter(a => (c.title + c.text).indexOf(a) >= 0);
+      const mark = hits.length ? "命中字：" + hits.join("、")
+                 : (aliasUsed.length ? "命中类目：" + aliasUsed.join("、")
+                    : (BASE_RE.test(c.text) ? "基础条款" : "关联较弱"));
       const why = c.note
-        ? "这条来自类目售后细则，很多买家不知道它存在。"
-            + (hits.length ? "字面命中：" + hits.join("、") + "。" : "")
-        : "命中字：" + (hits.length ? hits.join("、") : "—") + "。按关键词定位，相关程度请自己判断。";
+        ? "这条来自类目售后细则，很多买家不知道它存在。" + mark + "。"
+        : mark + "。按关键词定位，相关程度请自己判断。";
       groups[g].push({
         id: c.id, article: c.article || c.title || "相关条款",
         quote: c.text, why, table: c.table || null,
