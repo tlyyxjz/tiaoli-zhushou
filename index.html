@@ -763,7 +763,8 @@
       $("rail-lib").textContent = parts.length > 1 ? `${firstName} 等 ${parts.length} 库` : (d.lib || "—");
       $("rail-n").textContent = total + " 条";
       const counts = { "g-know": (res.known||[]).length, "g-unk": (res.unknown||[]).length,
-                       "g-fav": (res.favorable||[]).length, "g-gap": res.unclear ? 1 : 0 };
+                       "g-fav": (res.favorable||[]).length, "g-gap": res.unclear ? 1 : 0,
+                       "g-e": (res.advice||[]).length };
       Object.keys(counts).forEach(id => {
         const a = document.querySelector(`#rail-toc a[href="#${id}"] [data-c]`);
         if (a) a.textContent = counts[id] ? counts[id] + " 条" : "—";
