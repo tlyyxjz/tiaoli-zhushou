@@ -82,6 +82,13 @@
   h1 em{ font-style:normal; color:var(--accent) }
   .lede{ font-size:15.5px; color:var(--ink-2); max-width:34em; margin-bottom:26px }
 
+  .hero-legend{
+    display:flex; flex-wrap:wrap; gap:14px 18px; margin:-12px 0 22px;
+    font-size:12.5px; color:var(--ink-2);
+  }
+  .hero-legend span{ display:inline-flex; align-items:center; gap:6px }
+  .hero-legend i{ width:7px; height:7px; border-radius:99px; display:block }
+
   /* ---------- 输入 ---------- */
   .field>label{ display:block; font-size:12.5px; color:var(--ink-3); letter-spacing:.01em; margin-bottom:8px }
   textarea{
@@ -279,6 +286,8 @@
   <header>
     <h1>你只知道一两条，<br>我们帮你<em>把相关的找全</em></h1>
     <p class="lede">说出你的情况。把淘宝、京东规则里和你有关的条款找出来，分成你已知道的、你可能不知道的、以及对你有利的。</p>
+
+    <p class="hero-legend"><span><i style="background:oklch(0.53 0.010 258)"></i>你可能已经知道的</span><span><i style="background:oklch(0.44 0.11 258)"></i>你可能不知道的</span><span><i style="background:oklch(0.46 0.105 158)"></i>对你有利的</span><span><i style="background:oklch(0.50 0.15 30)"></i>条款没说清的</span></p>
 
     <div class="composer">
       <div class="field">
