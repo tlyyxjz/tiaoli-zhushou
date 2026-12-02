@@ -38,10 +38,10 @@
   :focus-visible{ outline:2px solid var(--b); outline-offset:3px }
 
   /* ---------- 装订：左栏（刊头/目录/来源/奥付） + 右栏（正文） ---------- */
-  .sheet{ max-width:1180px; margin:0 auto; display:grid;
-          grid-template-columns:220px minmax(0,1fr); column-gap:64px }
+  .sheet{ max-width:1004px; margin:0 auto; display:grid;
+          grid-template-columns:220px minmax(0,720px); column-gap:64px }
   .sheet > .rail{ grid-column:1; grid-row:1 / span 3; position:sticky; top:0; align-self:start;
-                  padding-top:28px }
+                  padding-top:28px; max-height:100vh; overflow:auto; padding-bottom:24px }
   .sheet > .crumb{ grid-column:2; grid-row:1 }
   .sheet > main{ grid-column:2; grid-row:2; max-width:720px }
 
@@ -156,7 +156,9 @@
 
   .group{ margin-top:56px }
   .group-h{ display:flex; align-items:baseline; gap:12px; border-bottom:1px solid var(--heav);
-    padding-bottom:9px; position:sticky; top:0; z-index:5; background:var(--paper) }
+    padding-bottom:9px; position:sticky; top:0; z-index:5; background:var(--paper);
+    box-shadow:0 10px 0 0 var(--paper) }
+  .group, #out{ scroll-margin-top:16px }
   .group-h .letter{ font-family:var(--mono); font-size:20px; line-height:24px; font-weight:600; letter-spacing:-.02em }
   .group-h h3{ font-size:15px; line-height:24px; font-weight:600 }
   .group-h .cnt{ margin-left:auto; font-family:var(--mono); font-size:11px; line-height:16px; color:var(--ink-3) }
@@ -165,11 +167,11 @@
   .group-none{ margin-top:14px; padding:14px 0 14px 12px; border-left:2px solid var(--hair);
     font-size:15px; line-height:24px; color:var(--ink-3) }
   .items{ margin-top:4px }
-  .it{ display:grid; grid-template-columns:72px minmax(0,1fr); column-gap:20px;
+  .it{ display:grid; grid-template-columns:minmax(72px,96px) minmax(0,1fr); column-gap:20px;
     padding:22px 0; border-bottom:1px solid var(--hair) }
   .it .art{ font-family:var(--mono); font-size:11px; line-height:16px; letter-spacing:.02em;
     color:var(--ink-3); padding-top:4px; word-break:break-word }
-  .it .art .badge{ display:block; margin-top:3px; color:var(--mid) }
+  .it .art .badge{ display:block; margin-top:3px; color:var(--ink-3) }
   .it .q{ font-family:var(--serif); font-size:17px; line-height:30px; color:var(--ink);
     padding-left:12px; border-left:2px solid var(--mid); text-wrap:pretty }
   .it .tbl{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px }
@@ -183,6 +185,7 @@
   .g-b .group-h .letter,.g-b .it .art{ color:var(--b) } .g-b .it .q{ border-left-color:var(--b) }
   .g-c .group-h .letter,.g-c .it .art{ color:var(--c) } .g-c .it .q{ border-left-color:var(--c) }
   .g-d .group-h .letter,.g-d .it .art{ color:var(--d) }
+  .g-e .group-h .letter{ color:var(--red) }
   .g-d .it .q{ border-left:2px dashed var(--d) }
 
   .callout.gap{ margin-top:16px; padding:16px 18px; background:var(--paper-2);
@@ -218,6 +221,9 @@
   @media (max-width:900px){
     body{ padding:0 20px 112px }
     .sheet{ grid-template-columns:1fr; column-gap:0 }
+    /* P0：列数改成 1 列后，crumb/main 也要从 grid-column:2 归位，否则出现隐式第二列 */
+    .sheet > .crumb, .sheet > main{ grid-column:1; grid-row:auto }
+    .demo-banner{ grid-column:1 / -1 }
     .sheet > .rail{ grid-column:1; grid-row:auto; position:static; order:9;
       padding-top:26px; margin-top:40px; border-top:2px solid var(--heav);
       display:grid; grid-template-columns:1fr 1fr; gap:0 24px }
@@ -247,7 +253,8 @@
   /* ---------- 打印：一键导出像样的 PDF ---------- */
   @media print{
     body{ padding:0; background:#fff }
-    .rail, .composer, .steps, .res-tools, .print{ display:none!important }
+    .rail, .composer, .steps, .res-tools, .print, .demo-banner{ display:none!important }
+    .group-h{ break-after:avoid; position:static }
     .sheet{ display:block; max-width:none }
     .sheet > main{ max-width:none }
     .group-h{ position:static; background:none }
@@ -297,6 +304,7 @@
         <a href="#g-unk"><span>B 你没看到但相关的</span><span data-c>—</span></a>
         <a href="#g-fav"><span>C 明确限制商家的</span><span data-c>—</span></a>
         <a href="#g-gap"><span>D 条款没说清的</span><span data-c>—</span></a>
+        <a href="#g-e"><span>E 接下来可以做的</span><span data-c>—</span></a>
       </div>
     </div>
 
@@ -322,13 +330,14 @@
     <header>
       <p class="docket">检索材料 · 消费者视角 · <span id="docket-date">2026-12</span></p>
       <h1>你只知道一两条，<br>我们把<em>相关的</em>都找出来</h1>
-      <p class="lede">说一句你遇到的情况。淘宝、京东规则里和你有关的条款会按三组排开，并标出条款没说清的地方。</p>
+      <p class="lede">说一句你遇到的情况。淘宝、京东规则里和你有关的条款会按五组排开，并标出条款没说清的地方。</p>
 
       <p class="hero-legend">
         <span><i style="background:#6F6B61"></i>商家可能在用的</span>
         <span><i style="background:#2F4A63"></i>你没看到但相关的</span>
         <span><i style="background:#3C5A45"></i>明确限制商家的</span>
         <span><i style="background:#8F5223"></i>条款没说清的</span>
+        <span><i style="background:#8E3B2A"></i>接下来可以做的</span>
       </p>
 
       <div class="composer">
@@ -354,13 +363,13 @@
     <section id="out" aria-live="polite"></section>
 
     <div class="demo-note">
-      <b>关于这一页</b>：上面 21 个精选结果，是用正式版本（DeepSeek Chat + 淘宝/京东 136 条逐字条例库）真实跑出来之后冻结进来的。
+      <b>关于这一页</b>：上面 21 个精选结果，是用正式版本（DeepSeek Chat + 2559 条逐字条例库）真实跑出来之后冻结进来的。
       页面本身不调用任何接口、不带密钥、没有后端。<b>换成你自己的问题也照样能出结果</b>：
       浏览器会在这 2559 条原文里按关键词现场检索，并按「商家可能在用的 / 你没看到但相关的 / 明确限制商家的」归类——
       检索不做语义推理，所以每条都标了命中字或「基础条款」，请自己判断相关程度。
       <br>
       <b>要看实时版</b>：把作品包解压，<code>cp config.example.json config.json</code> 填自己的 Key，
-      再 <code>python server_v2.py</code>，任意问题都会现场检索 136 条条款（同一份 <code>answer()</code> 逻辑）。
+      再 <code>python server_v2.py</code>，任意问题都会现场检索 2559 条条款（同一份 <code>answer()</code> 逻辑）。
       <br>
       <b>想直接跳到某个案例</b>：在本页地址后面加 <code>?q=你的问题</code>，会自动填好并出结果。
       <br>
@@ -628,6 +637,8 @@
     $("docket-date").textContent = dk.getFullYear() + "-" + String(dk.getMonth() + 1).padStart(2, "0");
     $("chips").innerHTML = EXAMPLES.slice(0, 5).map(e =>
       `<button class="chip" data-q="${esc(e)}">${esc(e.length > 26 ? e.slice(0,26) + "…" : e)}</button>`).join("");
+    // 空态：目录无对应锚点，先禁掉 Tab 与点击（有结果后再放开）
+    document.querySelectorAll("#rail-toc a").forEach(a => { a.tabIndex = -1; a.style.pointerEvents = "none"; });
     $("chips").querySelectorAll(".chip").forEach(b => {
       b.onclick = () => { $("q").value = b.dataset.q; $("q").focus(); };
     });
@@ -735,7 +746,7 @@
           <div class="callout gap"><span class="t">需要你自己确认</span>${esc(res.unclear)}</div>
         </div>` : ""}
 
-        ${res.advice && res.advice.length ? `<div class="group">
+        ${res.advice && res.advice.length ? `<div class="group g-e" id="g-e">
           <div class="group-h"><span class="letter">E</span><h3>接下来可以做的</h3></div>
           <ol class="adv">${res.advice.map(a => `<li>${esc(a)}</li>`).join("")}</ol>
         </div>` : ""}
@@ -758,6 +769,7 @@
         if (a) a.textContent = counts[id] ? counts[id] + " 条" : "—";
       });
 
+      document.querySelectorAll("#rail-toc a").forEach(a => { a.tabIndex = 0; a.style.pointerEvents = "auto"; });
       const again = document.getElementById("again");
       if(again) again.onclick = () => { window.scrollTo({top:0, behavior: motion()}); $("q").focus(); };
       const bar = $("out").querySelector(".bar");
