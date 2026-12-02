@@ -6,9 +6,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2338487f'/%3E%3Crect x='9' y='9' width='14' height='14' rx='3' fill='%23f8f9fa'/%3E%3C/svg%3E">
 <title>条例助手 · 你只知道一两条，我们帮你把相关的找全</title>
 <meta property="og:title" content="条例助手 · 你只知道一两条，我们帮你把相关的找全">
-<meta property="og:description" content="说出你的情况，把淘宝/京东规则里相关的条款找全，分成「你可能已经知道的 / 你可能不知道的 / 对你有利的」，并指出条款没说清的地方。">
+<meta property="og:description" content="说出你的情况，把淘宝/京东规则里相关的条款找全，分成「商家可能在用的 / 你没看到但相关的 / 明确保护你的」，并指出条款没说清的地方。">
 <meta property="og:type" content="website">
-<meta name="description" content="说出你的情况，把淘宝、京东规则里和你有关的条款全部找出来，分成「你可能已经知道的 / 你可能不知道的 / 对你有利的」，并指出条款没说清的地方。只引用平台原文，不给结论。" />
+<meta name="description" content="说出你的情况，把淘宝、京东规则里和你有关的条款全部找出来，分成「商家可能在用的 / 你没看到但相关的 / 明确保护你的」，并指出条款没说清的地方。只引用平台原文，不给结论。" />
 <style>
   /* ---------------------------------------------------------------
      条例助手 · 界面 v3
@@ -285,9 +285,9 @@
   <main>
   <header>
     <h1>你只知道一两条，<br>我们帮你<em>把相关的找全</em></h1>
-    <p class="lede">说出你的情况。把淘宝、京东规则里和你有关的条款找出来，分成你已知道的、你可能不知道的、以及对你有利的。</p>
+    <p class="lede">说出你的情况。把淘宝、京东规则里和你有关的条款找出来，分成商家可能在用的、你没看到但相关的、以及明确保护你的。</p>
 
-    <p class="hero-legend"><span><i style="background:oklch(0.53 0.010 258)"></i>你可能已经知道的</span><span><i style="background:oklch(0.44 0.11 258)"></i>你可能不知道的</span><span><i style="background:oklch(0.46 0.105 158)"></i>对你有利的</span><span><i style="background:oklch(0.50 0.15 30)"></i>条款没说清的</span></p>
+    <p class="hero-legend"><span><i style="background:oklch(0.53 0.010 258)"></i>商家可能在用的</span><span><i style="background:oklch(0.44 0.11 258)"></i>你没看到但相关的</span><span><i style="background:oklch(0.46 0.105 158)"></i>明确保护你的</span><span><i style="background:oklch(0.50 0.15 30)"></i>条款没说清的</span></p>
 
     <div class="composer">
       <div class="field">
@@ -535,9 +535,9 @@
           ${tags ? `<div class="tags">${tags}</div>` : ""}
         </div>
 
-        ${group("know","你可能已经知道的","商家常用的，或者大众普遍知道的那几条",res.known,"")}
-        ${group("unk","你可能不知道的","藏在实施细则、附则、分类表里，一般不会主动告诉你",res.unknown,"unk")}
-        ${group("fav","对你有利的","明确限制商家，或给你留了余地的条款",res.favorable,"fav")}
+        ${group("know","商家可能在用的","商家常拿来回应你的那几条，先看它怎么说",res.known,"")}
+        ${group("unk","你没看到但相关的","藏在实施细则、附则、分类表里，一般不会主动告诉你",res.unknown,"unk")}
+        ${group("fav","明确保护你的","原文里限制商家、或给你留余地的条款",res.favorable,"fav")}
 
         ${res.unclear ? `<div class="group">
           <div class="group-h"><span class="dot gap"></span><h3>条款没说清的</h3></div>
